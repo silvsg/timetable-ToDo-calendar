@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生用統合アプリ</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1>Timetable-ToDo-Calendar</h1>
+
+        <div class="tab-nav">
+            <button class="tab-btn active" onclick="showTab('dashboard')">時間割 & ToDo</button>
+            <button class="tab-btn" onclick="showTab('calendar')">カレンダー</button>
+        </div>
+
+        <div id="dashboard-view" class="view-content">
+            <div class="dashboard-layout">
+                
+                <div class="panel left-panel">
+                    
+                    <div class="input-group timetable-reg-form">
+                        <h3>📅 時間割登録</h3>
+                        <input type="text" id="subject-input" placeholder="授業名">
+                        <input type="text" id="room-input" placeholder="教室">
+                        <input type="text" id="teacher-input" placeholder="教授">
+                        <div class="select-row">
+                            <select id="day-select">
+                                <option value="mon">月</option>
+                                <option value="tue">火</option>
+                                <option value="wed">水</option>
+                                <option value="thu">木</option>
+                                <option value="fri">金</option>
+                            </select>
+                            <select id="period-select">
+                                <option value="1">1限</option>
+                                <option value="2">2限</option>
+                                <option value="3">3限</option>
+                                <option value="4">4限</option>
+                                <option value="5">5限</option>
+                            </select>
+                        </div>
+                        <button onclick="addSubject()">登録</button>
+                    </div>
+
+                    <div class="timetable-wrapper">
+                        <h3>🏫 時間割表</h3>
+                        <table id="timetable">
+                            <thead>
+                                <tr><th></th><th>月</th><th>火</th><th>水</th><th>木</th><th>金</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="period-label">1<div class="class-time">09:00<br>~10:30</div></td>
+                                    <td id="mon-1"></td><td id="tue-1"></td><td id="wed-1"></td><td id="thu-1"></td><td id="fri-1"></td>
+                                </tr>
+                                <tr>
+                                    <td class="period-label">2<div class="class-time">10:40<br>~12:10</div></td>
+                                    <td id="mon-2"></td><td id="tue-2"></td><td id="wed-2"></td><td id="thu-2"></td><td id="fri-2"></td>
+                                </tr>
+                                <tr>
+                                    <td class="period-label">3<div class="class-time">13:00<br>~14:30</div></td>
+                                    <td id="mon-3"></td><td id="tue-3"></td><td id="wed-3"></td><td id="thu-3"></td><td id="fri-3"></td>
+                                </tr>
+                                <tr>
+                                    <td class="period-label">4<div class="class-time">14:40<br>~16:10</div></td>
+                                    <td id="mon-4"></td><td id="tue-4"></td><td id="wed-4"></td><td id="thu-4"></td><td id="fri-4"></td>
+                                </tr>
+                                <tr>
+                                    <td class="period-label">5<div class="class-time">16:20<br>~17:50</div></td>
+                                    <td id="mon-5"></td><td id="tue-5"></td><td id="wed-5"></td><td id="thu-5"></td><td id="fri-5"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel right-panel">
+                    <h3>✅ ToDoリスト</h3>
+                    <p class="small-hint">タスクをタップしてメモを追加できます</p>
+                    <div class="input-group">
+                        <input type="text" id="todo-input" placeholder="タスクを入力">
+                        <input type="date" id="todo-deadline">
+                        <button onclick="addTodo()" class="todo-btn">追加</button>
+                    </div>
+                    <ul id="todo-list"></ul>
+                </div>
+            </div>
+        </div>
+
+        <div id="calendar-view" class="view-content" style="display: none;">
+            <div class="panel">
+                <div class="calendar-header">
+                    <h2 id="calendar-title"></h2>
+                    <div class="calendar-nav-btns">
+                        <button onclick="changeMonth(-1)">←</button>
+                        <button onclick="changeMonth(1)">→</button>
+                    </div>
+                </div>
+                <div class="calendar-weekdays">
+                    <div class="sunday">日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div class="saturday">土</div>
+                </div>
+                <div class="calendar-grid" id="calendar-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="day-detail-modal" class="modal">
+        <div class="modal-content">
+            <h3 id="detail-date-label"></h3>
+            
+            <div id="day-detail-list" class="detail-list">
+                </div>
+
+            <hr>
+            <h4>予定を追加</h4>
+            <div class="input-group-modal">
+                <input type="text" id="event-title-input" placeholder="タイトル (例: ランチ)">
+               <div class="modal-row">
+    <label><input type="checkbox" id="event-allday-check" onchange="toggleTimeInput()"> 終日</label>
+    
+    <div id="time-input-area" style="display: inline-flex; align-items: center; gap: 5px;">
+        <input type="time" id="event-start-time">
+        <span>〜</span>
+        <input type="time" id="event-end-time">
+    </div>
+</div>
+                <button onclick="saveEventFromModal()">追加する</button>
+            </div>
+            <button onclick="closeDayDetailModal()" class="cancel-btn">閉じる</button>
+        </div>
+    </div>
+
+    <div id="memo-modal" class="modal">
+        <div class="modal-content">
+            <h3 id="memo-title-label">メモの編集</h3>
+            <textarea id="memo-textarea" rows="5" placeholder="詳細やメモを入力..."></textarea>
+            <div class="modal-buttons">
+                <button onclick="saveMemo()">保存</button>
+                <button onclick="closeMemoModal()" class="cancel-btn">キャンセル</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
